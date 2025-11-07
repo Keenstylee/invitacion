@@ -1,4 +1,1 @@
-'use client'
-export default function EnchantingDateProposalApp() {
-  // component code
-} 
+import StarBackground from "@/components/StarBackground";

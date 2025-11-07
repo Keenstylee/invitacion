@@ -38,9 +38,12 @@ export default function AdminPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Date Responses</h1>
+      <h1 className="text-2xl font-bold mb-4">¡Invitación Especial para una Contadora Geek! 🎉</h1>
       
       <div className="mb-8">
+        <p className="text-lg mb-4">
+          ¡Hola [nombre de tu amiga]! 🎉 Como contadora, sé que eres una experta en organizar todo, ¡pero hoy quiero invitarte a algo que no requiere ningún balance! ¿Qué opinas de una cita especial para ti?
+        </p>
         <input
           type="file"
           accept=".json"
@@ -55,23 +58,23 @@ export default function AdminPage() {
       </div>
 
       {responses.length === 0 ? (
-        <p>Upload a response JSON file to view it!</p>
+        <p>¡Sube un archivo JSON con las respuestas para verlas!</p>
       ) : (
         responses.map((response) => (
           <div key={response.timestamp} className="mb-8 p-4 border rounded bg-white shadow-lg">
             <p className="text-lg font-semibold mb-2">
-              Response Time: {new Date(response.timestamp).toLocaleString()}
+              Hora de la respuesta: {new Date(response.timestamp).toLocaleString()}
             </p>
             <div className="space-y-2 text-left">
-              <p>Date: {response.data.date ? new Date(response.data.date).toLocaleDateString() : 'Not selected'}</p>
-              <p>Time: {response.data.time || 'Not selected'}</p>
-              <p>Food Choices: {response.data.food.join(', ') || 'Not selected'}</p>
-              <p>Movie: {response.data.movie || 'Not selected'}</p>
-              <p>Excitement Level: {response.data.excitement}/100</p>
+              <p>📅 Fecha: {response.data.date ? new Date(response.data.date).toLocaleDateString() : 'No seleccionada'}</p>
+              <p>⏰ Hora: {response.data.time || 'No seleccionada'}</p>
+              <p>🍕 Comida Seleccionada: {response.data.food.join(', ') || 'No seleccionada'}</p>
+              <p>🎬 Película Elegida: {response.data.movie || 'No seleccionada'}</p>
+              <p>💖 Nivel de Emoción: {response.data.excitement}/100</p>
             </div>
           </div>
         ))
       )}
     </div>
   )
-} 
+}

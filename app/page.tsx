@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
-import dynamic from "next/dynamic";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion"; // Asegúrate de importar AnimatePresence aquí
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -22,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Heart, Star, Coffee, Film, Utensils, Clock } from "lucide-react";
-import confetti from "canvas-confetti";
+import confetti from "canvas-confetti"; // Asegúrate de tener esta librería instalada
 
 interface Answers {
   isAvailable: boolean | null;
@@ -33,16 +32,22 @@ interface Answers {
   excitement: number;
 }
 
-// Dynamic import of HeartBackground with no SSR
-const HeartBackground = dynamic(() => import("@/components/HeartBackground"), {
-  ssr: false,
-});
-
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -20 },
   transition: { duration: 0.5 },
+};
+
+// Función para activar el confeti con estrellas
+const triggerStars = () => {
+  confetti({
+    particleCount: 100,
+    spread: 70,
+    origin: { y: 0.6 },
+    shapes: ["circle", "star"], // Añade estrellas al confeti
+    colors: ["#ffcc00", "#ff69b4", "#8a2be2"], // Colores brillantes de estrellas
+  });
 };
 
 export default function EnchantingDateProposalApp() {
@@ -53,7 +58,7 @@ export default function EnchantingDateProposalApp() {
     time: "",
     food: [],
     movie: "",
-    excitement: 50,
+    excitement: 50, // Valor inicial de emoción
   });
 
   const handleAnswer = (key: keyof Answers, value: Answers[keyof Answers]) => {
@@ -61,19 +66,27 @@ export default function EnchantingDateProposalApp() {
     setStep(step + 1);
   };
 
-  const triggerConfetti = () => {
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
+  const handleSubmit = async () => {
+    const response = await fetch("/api/send-results", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(answers),
     });
+
+    if (response.ok) {
+      alert("¡Resultados enviados con éxito!");
+    } else {
+      alert("Hubo un error al enviar los resultados.");
+    }
   };
 
   const steps = [
     // Step 0: Initial Question
     <motion.div key="step0" className="text-center" {...fadeInUp}>
       <h1 className="text-4xl font-bold mb-6 text-pink-600">
-        Will you go on a date with me?
+        Te gustaría salir conmigo Aracelly?
       </h1>
       <motion.img
         initial={{ opacity: 0, scale: 0.8 }}
@@ -87,28 +100,30 @@ export default function EnchantingDateProposalApp() {
         <Button
           onClick={() => {
             handleAnswer("isAvailable", true);
-            triggerConfetti();
+            triggerStars(); // Llama a la función de confeti con estrellas
           }}
+          aria-label="Confirmar respuesta positiva"
           className="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300 transform hover:scale-105"
         >
-          Yes, I&apos;d love to!
+          ¡Sí, me encantaría!
         </Button>
         <Dialog>
           <DialogTrigger asChild>
             <Button
               variant="outline"
+              aria-label="Respuesta negativa"
               className="border-pink-300 text-pink-500 hover:bg-pink-100 font-bold py-2 px-4 rounded-full transition-all duration-300 transform hover:scale-105"
             >
-              No
+              No sonso
             </Button>
           </DialogTrigger>
           <DialogContent className="bg-pink-50 border-2 border-pink-300">
             <DialogHeader>
               <DialogTitle className="text-2xl font-bold text-pink-600">
-                There is no &quot;NOOOOOO&quot;
+                No hay &quot;NO&quot; &gt;:v
               </DialogTitle>
               <DialogDescription className="text-lg text-pink-500">
-                You must come with me!
+                ¡Debes venir conmigo!
               </DialogDescription>
             </DialogHeader>
             <motion.img
@@ -118,15 +133,16 @@ export default function EnchantingDateProposalApp() {
               src="https://media1.tenor.com/m/2XJN2YEYbIAAAAAd/peach-and.gif"
               alt="Excited bear gif"
               className="w-full max-w-md mx-auto mb-4 rounded-lg shadow-lg"
-            />{" "}
+            />
             <Button
               onClick={() => {
                 handleAnswer("isAvailable", true);
-                triggerConfetti();
+                triggerStars(); // Llama a la función de confeti con estrellas
               }}
+              aria-label="Confirmar respuesta positiva"
               className="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300 transform hover:scale-105"
             >
-              Okay, I&apos;ll come!
+              ¡Está bien, voy a ir!
             </Button>
           </DialogContent>
         </Dialog>
@@ -136,7 +152,7 @@ export default function EnchantingDateProposalApp() {
     // Step 1: Date and Time Selection
     <motion.div key="step1" className="text-center" {...fadeInUp}>
       <h2 className="text-3xl font-bold mb-6 text-pink-600">
-        YEYYYYYYYY, WHEN SHALL WE GO?
+        ¡YEEEEEEH, ¿CUÁNDO NOS VAMOS?!
       </h2>
       <motion.img
         initial={{ opacity: 0, scale: 0.8 }}
@@ -155,7 +171,7 @@ export default function EnchantingDateProposalApp() {
         />
         <Select onValueChange={(time) => setAnswers({ ...answers, time })}>
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Select a time" />
+            <SelectValue placeholder="Selecciona una hora" />
           </SelectTrigger>
           <SelectContent>
             {Array.from({ length: 24 }, (_, i) => i).map((hour) => (
@@ -172,100 +188,57 @@ export default function EnchantingDateProposalApp() {
       <Button
         onClick={() => setStep(step + 1)}
         disabled={!answers.date || !answers.time}
+        aria-label="Confirmar fecha y hora"
         className="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 animate-pulse disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <Clock className="mr-2 h-5 w-5" /> Set our date!{" "}
-        <Heart className="ml-2 h-5 w-5" />
+        <Clock className="mr-2 h-5 w-5" /> ¡Fijemos nuestra salida! :D{" "}
       </Button>
     </motion.div>,
 
-    // Step 2: Food Selection
+    // Paso 2: Selección de actividad
     <motion.div key="step2" className="text-center" {...fadeInUp}>
       <h2 className="text-3xl font-bold mb-6 text-pink-600">
-        What shall we feast on, my dear?
+        ¿Qué quieres hacer, guapa?
       </h2>
       <div className="grid grid-cols-2 gap-6 mb-6">
-        {[
-          { name: "Lasagna", icon: <Utensils /> },
-          { name: "Chicken Pie", icon: <Utensils /> },
-          { name: "Chicken Shawarma", icon: <Utensils /> },
-          { name: "Snack Platter", icon: <Coffee /> },
-          { name: "Mix rice", icon: <Utensils /> },
-        ].map(({ name, icon }) => (
-          <motion.button
-            key={name}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className={`h-32 flex flex-col items-center justify-center rounded-lg shadow-md transition-colors duration-300 ${
-              answers.food.includes(name)
-                ? "bg-pink-500 text-white"
-                : "bg-white text-pink-600 hover:bg-pink-100"
-            }`}
-            onClick={() => {
-              const newFood = answers.food.includes(name)
-                ? answers.food.filter((f) => f !== name)
-                : [...answers.food, name];
-              setAnswers({ ...answers, food: newFood });
-            }}
-          >
-            {icon}
-            <span className="mt-2 font-semibold">{name}</span>
-          </motion.button>
-        ))}
+        {[{ name: "Ir al cine", icon: "🎬" }, { name: "Ir a bailar", icon: "💃" }, { name: "Ir a una cafetería", icon: "☕" }, { name: "Comer helado", icon: "🍦" }, { name: "Juegos mecánicos", icon: "🎡" }].map(
+          ({ name, icon }) => (
+            <motion.button
+              key={name}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className={`h-32 flex flex-col items-center justify-center rounded-lg shadow-md transition-colors duration-300 ${
+                answers.food.includes(name)
+                  ? "bg-pink-500 text-white"
+                  : "bg-white text-pink-600 hover:bg-pink-100"
+              }`}
+              onClick={() => {
+                const newFood = answers.food.includes(name)
+                  ? answers.food.filter((f) => f !== name)
+                  : [...answers.food, name];
+                setAnswers({ ...answers, food: newFood });
+              }}
+            >
+              {icon}
+              <span className="mt-2 font-semibold">{name}</span>
+            </motion.button>
+          )
+        )}
       </div>
       <Button
         onClick={() => setStep(step + 1)}
         disabled={answers.food.length === 0}
+        aria-label="Confirmar actividad"
         className="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        Looks delicious!
+        ¡Perfecto, vamos con eso!
       </Button>
     </motion.div>,
 
-    // Step 3: Movie Selection
-    <motion.div key="step3" className="text-center" {...fadeInUp}>
-      <h2 className="text-3xl font-bold mb-6 text-pink-600">
-        What shall we watch together?
-      </h2>
-      <div className="grid grid-cols-2 gap-6 mb-6">
-        {[
-          "The Notebook",
-          "La La Land",
-          "Titanic",
-          "Pride and Prejudice",
-          "Anyone But You",
-          "Past Lives",
-          "Love at First Sight",
-          "Through My Window 3",
-          "Something else",
-        ].map((movie) => (
-          <motion.button
-            key={movie}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="bg-white text-pink-600 hover:bg-pink-100 font-bold py-4 px-6 rounded-lg shadow-md transition-colors duration-300"
-            onClick={() => {
-              if (movie === "Something else") {
-                const customMovie = prompt(
-                  "What movie would you like to watch?"
-                );
-                if (customMovie) handleAnswer("movie", customMovie);
-              } else {
-                handleAnswer("movie", movie);
-              }
-            }}
-          >
-            <Film className="mx-auto mb-2" />
-            {movie}
-          </motion.button>
-        ))}
-      </div>
-    </motion.div>,
-
-    // Step 4: Excitement Rating
+    // Paso de nivel de emoción
     <motion.div key="step4" className="text-center" {...fadeInUp}>
       <h2 className="text-3xl font-bold mb-6 text-pink-600">
-        How excited are you for our date?
+        ¿Qué tan entusiasmada estás:)?
       </h2>
       <div className="max-w-md mx-auto mb-6 p-4 bg-white rounded-lg shadow-lg">
         <motion.div className="relative h-6 mb-4">
@@ -279,16 +252,14 @@ export default function EnchantingDateProposalApp() {
           ))}
         </motion.div>
         <Slider
-          defaultValue={[50]}
+          value={[answers.excitement]}
+          onValueChange={(value) => setAnswers({ ...answers, excitement: value[0] })}
           max={100}
           step={25}
-          onValueChange={(value) =>
-            setAnswers({ ...answers, excitement: value[0] })
-          }
         />
         <div className="flex justify-between mt-2">
-          <span>Can&apos;t wait!</span>
-          <span>Super duper excited!</span>
+          <span>¡No puedo esperar!</span>
+          <span>¡Súper emocionada!</span>
         </div>
       </div>
       <motion.div
@@ -297,29 +268,30 @@ export default function EnchantingDateProposalApp() {
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 20 }}
       >
-        Excitement level: {answers.excitement}%
+        Nivel de emoción: {answers.excitement}%
       </motion.div>
       <Button
         onClick={() => {
           setStep(step + 1);
-          setTimeout(triggerConfetti, 500);
+          setTimeout(triggerStars, 500);
         }}
+        aria-label="Hacerlo oficial"
         className="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105"
       >
-        Let&apos;s make it official!
+        ¡Hagámoslo oficial!
       </Button>
     </motion.div>,
 
-    // Step 5: Final Message
+    // Paso final: ¡Ya es un hecho, amiga!
     <motion.div key="step5" className="text-center" {...fadeInUp}>
       <h2 className="text-4xl font-bold mb-6 text-pink-600">
-        It&apos;s a date, my love!
+        ¡Ya es un hechooo!
       </h2>
       <p className="text-xl mb-2 text-pink-500">
-        I can&apos;t wait to see you on:
+        Nos vemossss el:
       </p>
       <p className="text-2xl font-bold mb-6 text-pink-600">
-        {answers.date?.toDateString()} at {answers.time}
+        {answers.date?.toLocaleDateString("es-PE")} a las {answers.time}
       </p>
       <motion.img
         initial={{ opacity: 0, scale: 0.8 }}
@@ -328,7 +300,7 @@ export default function EnchantingDateProposalApp() {
         src="https://media.tenor.com/yvUCU981VYoAAAAj/mochi-cat-goma.gif"
         alt="Excited bear gif"
         className="w-full max-w-md mx-auto mb-4 rounded-lg shadow-lg"
-      />{" "}
+      />
       <motion.div
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
@@ -342,46 +314,56 @@ export default function EnchantingDateProposalApp() {
         transition={{ delay: 1, duration: 1 }}
         className="mt-6 text-lg text-pink-500"
       >
-        <p>We&apos;ll enjoy some delicious {answers.food.join(", ")}.</p>
-        <p>Then we&apos;ll watch &quot;{answers.movie}&quot; together.</p>
+        <p>
+          {answers.food.includes("Ir al cine")
+            ? "¡Somos cine :D!"
+            : answers.food.includes("Ir a bailar")
+            ? "¡Sale bailoteooo :D!"
+            : answers.food.includes("Ir a una cafetería")
+            ? "¡Sale cafecito :D!"
+            : answers.food.includes("Comer helado")
+            ? "¡Go heladito :D!"
+            : "¡Gooo :D!"}
+        </p>
         <p className="mt-4 font-bold">
-          Your excitement level: {answers.excitement}/100
+          Tu nivel de emoción: {answers.excitement}/100
         </p>
       </motion.div>
+      {/* Botón para enviar los resultados */}
+      <Button
+        onClick={handleSubmit}
+        className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 mt-6 mb-6"
+      >
+        Enviar resultados
+      </Button>
     </motion.div>,
   ];
 
   useEffect(() => {
     const saveAnswers = async () => {
-      console.log('Saved answers:', answers);
-      
-      // Save to localStorage
-      localStorage.setItem('dateProposalAnswers', JSON.stringify(answers));
+      console.log("Saved answers:", answers);
+      localStorage.setItem("dateProposalAnswers", JSON.stringify(answers));
 
-      // Send to your email
       try {
-        await fetch('/api/send-response', {
-          method: 'POST',
+        await fetch("/api/send-response", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
-          body: JSON.stringify(answers)
+          body: JSON.stringify(answers),
         });
       } catch (error) {
-        console.error('Failed to send response:', error);
+        console.error("Failed to send response:", error);
       }
     };
 
     if (step === steps.length - 1) {
       saveAnswers();
     }
-  }, [step, answers, steps.length]);
+  }, [step, answers]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center p-4">
-      <Suspense fallback={null}>
-        <HeartBackground />
-      </Suspense>
       <motion.div
         className="bg-white bg-opacity-90 rounded-2xl shadow-2xl p-8 max-w-2xl w-full"
         initial={{ opacity: 0, y: 50 }}
